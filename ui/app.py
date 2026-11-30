@@ -9,6 +9,7 @@ from services.categoria_service import CategoriaService
 from services.equipo_service import EquipoService
 from services.cliente_service import ClienteService
 from services.arriendo_service import ArriendoService
+from patterns.equipment_factory import obtener_fabrica_equipo
 
 
 class AppArriendoDeportivo(tk.Tk):
@@ -37,7 +38,6 @@ class AppArriendoDeportivo(tk.Tk):
         self._build_clientes_tab()
         self._build_arriendos_tab()
         self._build_graficos_tab()
-
         self.refrescar_todo()
 
     def refrescar_todo(self):
@@ -146,6 +146,16 @@ class AppArriendoDeportivo(tk.Tk):
         self.eq_stock = ttk.Entry(form, width=15)
         self.eq_stock.grid(row=1, column=3, padx=5, pady=5, sticky="w")
 
+        ttk.Label(form, text="Tipo:").grid(row=2, column=0, padx=5, pady=5)
+        self.eq_tipo_combo = ttk.Combobox(
+            form,
+            state="readonly",
+            width=22,
+            values=["General", "Acuático", "Montaña"],
+        )
+        self.eq_tipo_combo.set("General")
+        self.eq_tipo_combo.grid(row=2, column=1, padx=5, pady=5, sticky="w")
+
         ttk.Button(form, text="Crear Equipo", command=self.agregar_equipo).grid(row=0, column=4, padx=5)
         ttk.Button(form, text="Actualizar", command=self.editar_equipo).grid(row=0, column=5, padx=5)
         ttk.Button(form, text="Eliminar", command=self.eliminar_equipo).grid(row=1, column=4, padx=5)
@@ -196,14 +206,16 @@ class AppArriendoDeportivo(tk.Tk):
             cat_key = self.eq_cat_combo.get()
             if not cat_key:
                 raise ValueError("Seleccione una categoría.")
+            fabrica = obtener_fabrica_equipo(self.eq_tipo_combo.get())
             EquipoService.crear_equipo(
                 nombre=self.eq_nombre.get(),
                 categoria_id=self.cat_map[cat_key],
                 precio_diario=float(self.eq_precio.get()),
                 stock_total=int(self.eq_stock.get()),
+                factory=fabrica,
             )
             self.refrescar_todo()
-            messagebox.showinfo("Éxito", "Equipo creado mediante Factory Method.")
+            messagebox.showinfo("Éxito", f"Equipo creado mediante {fabrica.__class__.__name__}.")
         except Exception as e:
             messagebox.showerror("Error", str(e))
 
@@ -353,7 +365,9 @@ class AppArriendoDeportivo(tk.Tk):
         self.arr_fin.grid(row=2, column=1, padx=5, pady=5, sticky="w")
 
         ttk.Button(form, text="Registrar Arriendo", command=self.crear_arriendo).grid(row=2, column=2, padx=5, pady=5)
-        ttk.Button(form, text="Devolver Arriendo Seleccionado", command=self.devolver_arriendo).grid(row=2, column=3, padx=5, pady=5)
+        ttk.Button(form, text="Devolver Arriendo Seleccionado", command=self.devolver_arriendo).grid(
+            row=2, column=3, padx=5, pady=5
+        )
 
         self.solo_activos_var = tk.BooleanVar(value=False)
         ttk.Checkbutton(
@@ -394,7 +408,6 @@ class AppArriendoDeportivo(tk.Tk):
             cli_key = self.arr_cli_combo.get()
             if not eq_key or not cli_key:
                 raise ValueError("Debe seleccionar un equipo y un cliente.")
-
             ArriendoService.registrar_arriendo(
                 equipo_id=self.eq_map[eq_key],
                 cliente_id=self.cli_map[cli_key],
