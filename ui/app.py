@@ -4,6 +4,7 @@ from tkinter import ttk, messagebox
 
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from matplotlib.ticker import MaxNLocator
 
 from services.categoria_service import CategoriaService
 from services.equipo_service import EquipoService
@@ -457,6 +458,7 @@ class AppArriendoDeportivo(tk.Tk):
             self.ax1.bar(nombres_cat, conteo_cat, color="#2b7bba")
             self.ax1.set_title("Arriendos por Categoría (Operaciones)")
             self.ax1.set_ylabel("Cantidad de Arriendos")
+            self.ax1.yaxis.set_major_locator(MaxNLocator(integer=True))
             self.ax1.tick_params(axis="x", rotation=25)
         else:
             self.ax1.set_title("Arriendos por Categoría (Sin datos)")
@@ -468,6 +470,7 @@ class AppArriendoDeportivo(tk.Tk):
             self.ax2.bar(nombres_eq, conteo_eq, color="#3caea3")
             self.ax2.set_title("Equipos con Mayor N° de Arriendos")
             self.ax2.set_ylabel("Cantidad de Arriendos")
+            self.ax2.yaxis.set_major_locator(MaxNLocator(integer=True))
             self.ax2.tick_params(axis="x", rotation=25)
         else:
             self.ax2.set_title("Equipos Más Arrendados (Sin datos)")
